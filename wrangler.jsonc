@@ -1,0 +1,38 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "tnt",
+	"main": "src/index.ts",
+	"account_id": "definido-na-implantacao",
+	"compatibility_date": "2026-10-18",
+	"compatibility_flags": ["nodejs_compat"],
+	"keep_names": true,
+	"workers_dev": true,
+	"routes": [{ "pattern": "tnt.exemplo.dev", "custom_domain": true }],
+	"observability": { "enabled": true, "traces": { "enabled": true } },
+
+	// Moldes (moldes/*.md) entram no Worker como texto
+	"rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+
+	// Workers AI e AI Gateway. Todo modelo passa pelo gateway AI_GATEWAY:
+	// Gemini no Vertex AI (BYOK google-vertex-ai do gateway), Workers AI (@cf/...) e Clef.
+	"ai": { "binding": "AI" },
+
+	// Navegador próprio de cada agente (Browser Run) e execução isolada do código que dirige o navegador.
+	"browser": { "binding": "BROWSER" },
+	"worker_loaders": [{ "binding": "LOADER" }],
+
+	// Skills dos agentes: uma pasta por agente, uma subpasta por skill com SKILL.md
+	"r2_buckets": [{ "binding": "SKILLS", "bucket_name": "tnt-skills" }],
+
+	"vars": {
+		"AI_GATEWAY": "voither",
+		"VERTEX_PROJECT_ID": "gen-lang-client-0826796855",
+		"VERTEX_LOCATION": "global",
+		// Workers que agem como operador pelo RPC (criam agentes para outros Workers e os associam)
+		"OPERADORES": "wdw"
+	},
+
+	// Só a Fábrica é Durable Object de topo. Agent1, AgentADK e AgentDecisao são sub-agentes dela.
+	"durable_objects": { "bindings": [{ "name": "Fabrica", "class_name": "Fabrica" }] },
+	"exports": { "Fabrica": { "type": "durable-object", "storage": "sqlite" } }
+}
