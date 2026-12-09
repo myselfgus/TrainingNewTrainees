@@ -1,5 +1,15 @@
 <p align="center">
-  <img src="docs/marca/plataforma.svg" alt="Plataforma" width="420">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/marca/voither-fina-escuro.svg">
+    <img src="docs/marca/voither-fina.svg" alt="Voither" width="240">
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/marca/modulos-escuro.svg">
+    <img src="docs/marca/modulos.svg" alt="Módulos da Voither: Praticien, Utente, Kalender, Ambiance, Sema, Apotheca, Ward e Polypress" width="420">
+  </picture>
 </p>
 
 <h1 align="center">TNT · Training New Trainees</h1>
@@ -27,6 +37,7 @@ O TNT cuida de agentes de **produção**, que atendem quem usa um Worker. Agente
 
 ## Sumário
 
+- [Na Voither](#na-voither)
 - [Arquitetura](#arquitetura)
 - [Como um Worker ganha um agente](#como-um-worker-ganha-um-agente)
 - [A especificação](#a-especificação)
@@ -42,10 +53,51 @@ O TNT cuida de agentes de **produção**, que atendem quem usa um Worker. Agente
 - [Modelos e gateway](#modelos-e-gateway)
 - [Pontos de acesso](#pontos-de-acesso)
 - [Segurança](#segurança)
+- [Recursos e dados](#recursos-e-dados)
 - [Tecnologia](#tecnologia)
+- [Comandos](#comandos)
 - [Estrutura do repositório](#estrutura-do-repositório)
 - [Testes](#testes)
+- [Sobre esta cópia pública](#sobre-esta-cópia-pública)
 - [Autoria](#autoria)
+
+## Na Voither
+
+A **Voither** é a plataforma. Cada módulo dela tem um nome, um ícone e uma cor. Este repositório (Worker `tnt`) é infraestrutura comum aos módulos.
+
+| | Módulo | Papel | Cor | Código público |
+|---|---|---|---|---|
+| <img src="docs/marca/praticien.svg" alt="" height="22"> | Voither Praticien | médico | esmeralda `#00764F` | [StagePraticien](https://github.com/myselfgus/StagePraticien) |
+| <img src="docs/marca/utente.svg" alt="" height="22"> | Voither Utente | paciente | safira `#3A58C3` | [WorkerPatientAgent](https://github.com/myselfgus/WorkerPatientAgent) |
+| <img src="docs/marca/kalender.svg" alt="" height="22"> | Voither Kalender | agenda | água-marinha `#008399` | [StageSchedular](https://github.com/myselfgus/StageSchedular) |
+| <img src="docs/marca/ambiance.svg" alt="" height="22"> | Voither Ambiance | consulta | rubi `#AF283D` | [StageAmbiance](https://github.com/myselfgus/StageAmbiance), [WorkerScribeMeetings](https://github.com/myselfgus/WorkerScribeMeetings) |
+| <img src="docs/marca/sema.svg" alt="" height="22"> | Voither Sema | linguagem | ametista `#7945AB` | [StageSemiolex](https://github.com/myselfgus/StageSemiolex) |
+| <img src="docs/marca/apotheca.svg" alt="" height="22"> | Voither Apotheca | prescrição | topázio `#AB7306` | [apotheca](https://github.com/myselfgus/apotheca) |
+| <img src="docs/marca/ward.svg" alt="" height="22"> | Voither Ward | gestão | cornalina `#B64E10` | — |
+| <img src="docs/marca/polypress.svg" alt="" height="22"> | Voither Polypress | mídia | turmalina `#A8347F` | [WorkerMultimodalMedia](https://github.com/myselfgus/WorkerMultimodalMedia) |
+
+Infraestrutura comum aos módulos: [WorkerDevelopWorker](https://github.com/myselfgus/WorkerDevelopWorker), [UsersAccessEntrance](https://github.com/myselfgus/UsersAccessEntrance), [TrainingNewTrainees](https://github.com/myselfgus/TrainingNewTrainees), [LinguisticClinicalCorpus](https://github.com/myselfgus/LinguisticClinicalCorpus), [StageRTT](https://github.com/myselfgus/StageRTT), [StageMCP](https://github.com/myselfgus/StageMCP).
+
+### Com quem este serviço conversa
+
+```mermaid
+flowchart LR
+  n_tnt(["TNT<br/>tnt"])
+  n_dr_doctor["Voither Praticien<br/>dr-doctor"]:::praticien
+  n_wls["Voither Sema<br/>wls"]:::sema
+  n_apotheca["Voither Apotheca<br/>apotheca"]:::apotheca
+  n_wdw["WDW<br/>wdw"]
+  n_dr_doctor -->|"TntRpc"| n_tnt
+  n_wls -->|"TntRpc"| n_tnt
+  n_apotheca -->|"TntRpc"| n_tnt
+  n_wdw -->|"TntRpc"| n_tnt
+  classDef praticien stroke:#00764F,stroke-width:2px
+  classDef sema stroke:#7945AB,stroke-width:2px
+  classDef apotheca stroke:#AB7306,stroke-width:2px
+  style n_tnt stroke-width:4px
+```
+
+As setas vêm das ligações de serviço declaradas no `wrangler.jsonc` deste repositório e dos outros repositórios públicos da Voither. O rótulo da seta é o ponto de entrada chamado (`fetch` quando a chamada é HTTP).
 
 ## Arquitetura
 
@@ -407,6 +459,28 @@ Entrada por service binding (`entrypoint: "TntRpc"`).
 - **Código do navegador em Worker isolado.** O que o modelo escreve para dirigir o navegador roda em um ambiente carregado dinamicamente, separado do Worker principal.
 - **A memória é do agente.** Não é lugar para dado pessoal, porque o agente pode servir vários Workers.
 
+## Recursos e dados
+
+Onde este Worker guarda dados e o que ele usa da Cloudflare, lido do `wrangler.jsonc`.
+
+```mermaid
+flowchart LR
+  W(["Worker<br/>tnt"])
+  W --- r1[("R2<br/>tnt-skills")]
+  W --- r2{{"Durable Object<br/>Fabrica"}}
+  W --- r3["Workers AI"]
+  W --- r4["Browser Rendering"]
+  W --- r5["Worker Loader"]
+```
+
+| Recurso | Nome | Binding |
+|---|---|---|
+| R2 | `tnt-skills` | `SKILLS` |
+| Durable Object | `Fabrica` | `Fabrica` |
+| Workers AI | — | — |
+| Browser Rendering | — | — |
+| Worker Loader | — | — |
+
 ## Tecnologia
 
 | Camada | Uso |
@@ -419,6 +493,17 @@ Entrada por service binding (`entrypoint: "TntRpc"`).
 | Browser Run e Worker Loader | o navegador de cada agente |
 | R2 | skills |
 | AI SDK e zod | ferramentas e esquemas |
+
+## Comandos
+
+| Comando | O que roda |
+|---|---|
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run build` | `wrangler deploy --dry-run` |
+| `npm run deploy` | `wrangler deploy` |
+| `npm run test` | `vitest run` |
+
+Nesta cópia, os endereços e identificadores do `wrangler.jsonc` são exemplos. Para publicar, é preciso trocar pelos da própria conta Cloudflare.
 
 ## Estrutura do repositório
 
@@ -446,6 +531,13 @@ test/                   testes
 ## Testes
 
 `npm test` roda os testes com Vitest. Eles cobrem a validação da especificação em cada motor (identificador, categoria, modelo compatível, perguntas só no motor de decisão, instruções vazias, MCP sem `https`), a inclusão da opção `outro`, a limpeza de assinaturas de raciocínio no histórico enviado ao modelo e o código de integração gerado para o Worker.
+
+## Sobre esta cópia pública
+
+- **Estado do código:** igual ao da fonte em 24/11/2026 (commit `b6e79be` da fonte).
+- **O que muda em relação à fonte:** 1 arquivo, em que endereços e identificadores de implantação foram trocados por exemplos. Os outros arquivos de código são idênticos, um a um.
+- **O que não vem:** as notas internas de desenvolvimento e o histórico de commits, que ficam na fonte.
+- **Uso:** público para leitura; todos os direitos reservados. Veja [LICENSE](LICENSE).
 
 ## Autoria
 
